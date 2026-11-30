@@ -16,3 +16,11 @@ const exact=vm.runInContext("choose('Artist, Guest — Song',[{id:'1',albumId:1,
 vm.runInContext("entries=['old'];matches=[{source:'old',track:{id:5,albumId:1}}];ymUid=5;",ctx);elements.get('#makeplaylist').disabled=false;elements.get('#clear').onclick();assert.equal(vm.runInContext('matches.length',ctx),0);assert.equal(elements.get('#makeplaylist').disabled,true);
 elements.get('#tracks').value='Artist — Song\nArtist — Song';elements.get('#parse').onclick();assert.equal(vm.runInContext('entries.length',ctx),2);
 console.log('Stale state, duplicate preservation and candidate selection passed.');
+assert.ok(vm.runInContext("searchQueries('Creepy Nuts — Bling-Bang-Bang-Born (op. Магия и мускулы 2)').includes('Creepy Nuts Bling-Bang-Bang-Born')",ctx));
+assert.ok(vm.runInContext("chooseUncertain('Creepy Nuts — Bling-Bang-Bang-Born (op. Магия и мускулы 2)',[{id:1,albumId:2,title:'Bling-Bang-Bang-Born',artists:['Creepy Nuts'],available:true}])",ctx));
+assert.equal(vm.runInContext("choose('Creepy Nuts — Bling-Bang-Bang-Born (op. Магия и мускулы 2)',[{id:1,albumId:2,title:'Bling-Bang-Bang-Born',artists:['Creepy Nuts'],available:true}])",ctx),null);
+assert.ok(vm.runInContext("choose('Високосный год - Тихий огонек (Дальнобойщики) — Без названия',[{id:1,albumId:2,title:'Тихий огонек',artists:['Високосный год'],available:true}])===null",ctx));
+assert.ok(vm.runInContext("chooseUncertain('Високосный год - Тихий огонек (Дальнобойщики) — Без названия',[{id:1,albumId:2,title:'Тихий огонек',artists:['Високосный год'],available:true}])",ctx));
+assert.ok(vm.runInContext("choose('Dessar — Истины (zaycev.net)',[{id:1,albumId:2,title:'Истины',artists:['Dessar'],available:true}])",ctx));
+assert.equal(vm.runInContext("choose('Artist — Song',[{id:1,albumId:2,title:'Song',version:'Remix',artists:['Artist'],available:true}])",ctx),null);
+console.log('Fallback queries and safe handling of noisy titles passed.');
