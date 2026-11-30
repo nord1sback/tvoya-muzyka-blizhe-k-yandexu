@@ -1,0 +1,22 @@
+const headers={'content-type':'application/json;charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'};
+function reply(data,status=200){return new Response(JSON.stringify(data),{status,headers})}
+async function yandex(path, token, params, method='GET', oauth=false){
+ const h={'Accept':'application/json'};if(token)h.Authorization='OAuth '+token;
+ const init={method,headers:h};if(method==='POST'){h['content-type']='application/x-www-form-urlencoded';init.body=new URLSearchParams(params||{})}
+ const url=(oauth?'https://oauth.yandex.ru':'https://api.music.yandex.net')+path+(method==='GET'&&params?'?'+new URLSearchParams(params):'');
+ const resp=await fetch(url,init);let data;try{data=await resp.json()}catch{return {status:502,data:{error:'Некорректный ответ сервиса'}}}return {status:resp.status,data};
+}
+export default {async fetch(request,env={}){let url=new URL(request.url);if(request.method==='GET'&&url.pathname==='/')return new Response(PAGE,{headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});if(request.method==='GET'&&url.pathname==='/jszip.min.js')return new Response(JSZIP,{headers:{'content-type':'application/javascript;charset=utf-8','cache-control':'public,max-age=3600'}});if(request.method!=='POST'||url.pathname!=='/api')return reply({error:'Не найдено'},404);
+ if(request.headers.get('origin')!==url.origin)return reply({error:'Запрос с другого сайта отклонён'},403);
+ if(Number(request.headers.get('content-length')||0)>30000)return reply({error:'Слишком большой запрос'},413);
+ let b;try{b=await request.json()}catch{return reply({error:'Некорректный запрос'},400)};if(!b||typeof b!=='object')return reply({error:'Некорректный запрос'},400);
+ let res;try{switch(b.op){
+ case 'start':if(!env.YANDEX_CLIENT_ID)return reply({error:'Авторизация не настроена на сервере'},503);res=await yandex('/device/code',null,{client_id:env.YANDEX_CLIENT_ID,device_id:crypto.randomUUID().replaceAll('-','').slice(0,10),device_name:'Music Transfer'},'POST',true);break;
+ case 'poll':if(!env.YANDEX_CLIENT_ID||!env.YANDEX_CLIENT_SECRET)return reply({error:'Авторизация не настроена на сервере'},503);if(typeof b.code!=='string'||b.code.length>512)return reply({error:'Некорректный код'},400);res=await yandex('/token',null,{grant_type:'device_code',code:b.code,client_id:env.YANDEX_CLIENT_ID,client_secret:env.YANDEX_CLIENT_SECRET},'POST',true);if(res.data.access_token)res.data={access_token:res.data.access_token};break;
+ case 'account':if(!validToken(b.token))return reply({error:'Войдите в Яндекс'},401);res=await yandex('/account/status',b.token);if(res.data.result)res.data={result:{uid:res.data.result.account?.uid}};break;
+ case 'search':if(!validToken(b.token)||typeof b.text!=='string'||b.text.length>400)return reply({error:'Некорректный запрос'},400);res=await yandex('/search',b.token,{text:b.text,type:'track',page:'0'});if(res.data.result)res.data={result:(res.data.result.tracks?.results||[]).slice(0,25).map(t=>({id:t.id,title:t.title,version:t.version||'',artists:(t.artists||[]).map(a=>a.name),albumId:t.albums?.[0]?.id,available:t.available}))};break;
+ case 'create':if(!validToken(b.token)||!numeric(b.uid)||typeof b.title!=='string'||!b.title.trim()||b.title.length>100)return reply({error:'Некорректный запрос'},400);res=await yandex('/users/'+b.uid+'/playlists/create',b.token,{title:b.title,visibility:'private'},'POST');if(res.data.result)res.data={result:{kind:res.data.result.kind,revision:res.data.result.revision}};break;
+ case 'add':if(!validToken(b.token)||!numeric(b.uid)||!numeric(b.kind)||!Number.isInteger(b.revision)||!Number.isInteger(b.at)||!Array.isArray(b.tracks)||b.tracks.length<1||b.tracks.length>50||!b.tracks.every(t=>numeric(t.id)&&numeric(t.albumId)))return reply({error:'Некорректный список'},400);res=await yandex('/users/'+b.uid+'/playlists/'+b.kind+'/change',b.token,{kind:String(b.kind),revision:String(b.revision),diff:JSON.stringify([{op:'insert',at:b.at,tracks:b.tracks}])},'POST');if(res.data.result)res.data={result:{kind:res.data.result.kind,revision:res.data.result.revision,trackCount:res.data.result.trackCount}};break;
+ default:return reply({error:'Неизвестная операция'},400)}return reply(res.data,res.status)}catch{return reply({error:'Сервис временно недоступен. Попробуйте позже.'},502)}
+ }};
+function numeric(v){return /^\d{1,20}$/.test(String(v))}function validToken(v){return typeof v==='string'&&v.length>5&&v.length<2048&&!/[\r\n]/.test(v)}
