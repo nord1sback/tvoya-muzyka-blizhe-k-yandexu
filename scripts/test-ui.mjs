@@ -7,3 +7,8 @@ assert.equal(vm.runInContext("choose('Artist — Song (Live)',[{id:1,albumId:2,t
 assert.equal(vm.runInContext("choose('Artist — Song',[{id:1,albumId:2,title:'Song',artists:['Wrong'],available:true}])",ctx),null);
 assert.ok(vm.runInContext("searchQueries('Artist feat. Guest — Song (prod. by Maker)')[0].includes('Artist Guest Song')",ctx));
 console.log('Collaborations, annotations and version-conflict checks passed.');
+assert.equal(vm.runInContext("choose('Artist feat. Guest — Song',[{id:1,albumId:2,title:'Song',artists:['Artist'],available:true}])",ctx),null);
+assert.ok(vm.runInContext("chooseUncertain('Artist feat. Guest — Song',[{id:1,albumId:2,title:'Song',artists:['Artist'],available:true}])",ctx));
+assert.equal(vm.runInContext("choose('Artist — Track 2020',[{id:1,albumId:2,title:'Track 2021',artists:['Artist'],available:true}])",ctx),null);
+assert.ok(vm.runInContext("choose('Артист — Композиця',[{id:1,albumId:2,title:'Композиция',artists:['Артист'],available:true}])",ctx));
+console.log('Collaboration safety and typo handling passed.');
