@@ -12,3 +12,7 @@ assert.ok(vm.runInContext("chooseUncertain('Artist feat. Guest — Song',[{id:1,
 assert.equal(vm.runInContext("choose('Artist — Track 2020',[{id:1,albumId:2,title:'Track 2021',artists:['Artist'],available:true}])",ctx),null);
 assert.ok(vm.runInContext("choose('Артист — Композиця',[{id:1,albumId:2,title:'Композиция',artists:['Артист'],available:true}])",ctx));
 console.log('Collaboration safety and typo handling passed.');
+const exact=vm.runInContext("choose('Artist, Guest — Song',[{id:'1',albumId:1,title:'Song',artists:['Artist'],available:true},{id:'2',albumId:1,title:'Song',artists:['Artist','Guest'],available:true}])",ctx);assert.equal(exact.x.id,'2');
+vm.runInContext("entries=['old'];matches=[{source:'old',track:{id:5,albumId:1}}];ymUid=5;",ctx);elements.get('#makeplaylist').disabled=false;elements.get('#clear').onclick();assert.equal(vm.runInContext('matches.length',ctx),0);assert.equal(elements.get('#makeplaylist').disabled,true);
+elements.get('#tracks').value='Artist — Song\nArtist — Song';elements.get('#parse').onclick();assert.equal(vm.runInContext('entries.length',ctx),2);
+console.log('Stale state, duplicate preservation and candidate selection passed.');
