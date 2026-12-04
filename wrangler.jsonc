@@ -6,7 +6,7 @@
     {
       "binding": "DB",
       "database_name": "music-transfer-rate-limit",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "aadd1945-946e-43ff-9eb8-c0a0399ec0b6",
       "migrations_dir": "drizzle"
     }
   ]
