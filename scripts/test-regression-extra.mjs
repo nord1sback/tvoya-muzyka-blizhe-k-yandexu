@@ -28,3 +28,16 @@ assert.equal(run(`choose('Radio Tapok — Воины стали',[{id:1,albumId:
 assert.equal(run(`choose('А4 — Песня про осень',[{id:1,albumId:1,title:'Песня про осень',artists:['A5']}])`),null);
 for (const tag of ['[muzmo.ru]','(zaycev.net)','{mp3xa.net}','[drivemusic.ru]','[sefon.pro]']) {ctx.tag=tag;assert.equal(run(`stripSiteTags(tag + ' Artist — Song')`),'Artist — Song')}
 console.log('Mixed scripts, aliases, tags, duplicates and false-positive regressions passed.');
+assert.ok(run(`choose('Kabát — Joy',[{id:1,albumId:1,title:'Joy',artists:['Kabat']}])`));
+assert.ok(run(`choose('Наутилус Помпилиус — Хлоп-хлоп',[{id:1,albumId:1,title:'Хлоп-хлоп',artists:['Nautilus Pompilius']}])`));
+assert.ok(run(`chooseUncertain('Нагано — Пойду водки найду',[{id:1,albumId:1,title:'Водка',artists:['Ноггано','QП']}])`));
+assert.equal(run(`choose('Нагано — Пойду водки найду',[{id:1,albumId:1,title:'Водка',artists:['Ноггано','QП']}])`),null);
+assert.ok(run(`chooseUncertain('Буйнов — Петро',[{id:1,albumId:1,title:'Петро в метро',artists:['Александр Буйнов']}]).surnameSuggestion`));
+assert.ok(run(`choose('Буйнов — Петро',[{id:1,albumId:1,title:'Петро',artists:['Александр Буйнов']}])`));
+assert.equal(run(`choose('Буйнов — Петро',[{id:1,albumId:1,title:'Петро',artists:['Буйновский']}])`),null);
+assert.ok(run(`choose("Пираты Карибского моря — OST - He's A Pirate",[{id:1,albumId:1,title:"He's A Pirate",albumTitle:'Пираты Карибского моря',artists:['Hans Zimmer']}])`));
+assert.equal(run(`choose("Пираты Карибского моря — OST - He's A Pirate",[{id:1,albumId:1,title:"He's A Pirate",albumTitle:'Other film',artists:['Other']}])`),null);
+assert.ok(run(`searchQueries("Пираты Карибского моря — OST - He's A Pirate")[0].includes("He's A Pirate Пираты Карибского моря")`));
+assert.ok(run(`choose('Кипелов — Штиль',[{id:1,albumId:1,title:'Штиль',artists:['Ария']}])`));
+assert.equal(run(`choose('Кипелов — Другая песня',[{id:1,albumId:1,title:'Другая песня',artists:['Ария']}])`),null);
+console.log('Diacritics, aliases, surnames and soundtrack regressions passed.');
