@@ -1,0 +1,12 @@
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const html=readFileSync('src/index.html','utf8');const ctx=vm.createContext({});vm.runInContext(html.slice(html.indexOf('function typoNear'),html.indexOf('const checkpointKey')),ctx);
+const run=s=>vm.runInContext(s,ctx);
+assert.equal(run(`cleanQuery('Artist — Song (Game Soundtrack)подписывайся vk.com/x')`),'Artist — Song');
+assert.equal(run(`cleanQuery('Artist Song (Theme) -> spam')`),'Artist Song');
+assert.equal(run(`cleanQuery('Song.FLAC')`),'Song');
+assert.equal(run(`choose('Shakira — Rabiosa (ft. Pitbull)',[{id:1,albumId:1,title:'Rabiosa',artists:['Pitbull','Shakira']}]) !== null`),true);
+assert.equal(run(`rankMatches('Artist — Song',[{id:1,albumId:1,title:'Song',version:'Ringtone',artists:['Artist']},{id:2,albumId:2,title:'Song (Radio Edit)',artists:['Artist']}])[0].x.id`),2);
+assert.equal(run(`choose('Artist — Song',[{id:1,albumId:1,title:'Song',version:'Ringtone',artists:['Artist']}])`),null);
+console.log('Additional mocked normalization, collaboration and version-order checks passed.');

@@ -5,6 +5,6 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "npm run build && node scripts/dev.mjs",
-    "test": "npm run build && node scripts/test.mjs && node scripts/test-ui.mjs && node scripts/test-search.mjs && node scripts/test-playlist.mjs && node scripts/test-resume.mjs && node scripts/test-manual.mjs && node scripts/test-brainz.mjs && node scripts/test-pace.mjs && node scripts/test-security.mjs"
+    "test": "npm run build && node scripts/test.mjs && node scripts/test-ui.mjs && node scripts/test-search.mjs && node scripts/test-playlist.mjs && node scripts/test-resume.mjs && node scripts/test-manual.mjs && node scripts/test-brainz.mjs && node scripts/test-pace.mjs && node scripts/test-security.mjs && node scripts/test-quality.mjs && node scripts/test-regression-extra.mjs"
   }
 }
