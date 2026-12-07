@@ -1,0 +1,13 @@
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const html=readFileSync('src/index.html','utf8');const ctx=vm.createContext({});vm.runInContext(html.slice(html.indexOf('function typoNear'),html.indexOf('let searchRun=')),ctx);
+const run=s=>vm.runInContext(s,ctx);
+assert.equal(run(`versionTags('Its My Live™').includes('live')`),false);
+assert.equal(run(`versionTags('Song (Live)').includes('live')`),true);
+assert.ok(run(`chooseUncertain('Bon Jove — Its My Live™',[{id:1,albumId:1,title:"It's My Life",artists:['Bon Jovi']}])`));
+assert.equal(run(`choose('Bon Jove — Its My Live™',[{id:1,albumId:1,title:"It's My Life",artists:['Bon Jovi']}])`),null);
+assert.ok(run(`chooseUncertain("Skrilex — Rock N' Rol",[{id:1,albumId:1,title:"Rock 'N' Roll (Will Take You To The Mountain)",artists:['Skrillex']}])`));
+assert.ok(run(`searchQueries('Бах tee — Любовь это. — Скажи а что такое любовь').some(q=>q==='Бах tee Любовь это.')`));
+assert.equal(run(`chooseUncertain('Bon Jove — Its My Live',[{id:1,albumId:1,title:'Completely Different',artists:['Bon Jovi']}])`),null);
+console.log('Noisy titles and spelling suggestions passed.');
