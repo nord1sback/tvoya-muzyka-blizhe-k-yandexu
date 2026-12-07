@@ -1,0 +1,5 @@
+import {readFileSync} from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const html=readFileSync('src/index.html','utf8');const c=vm.createContext({});vm.runInContext(html.slice(html.indexOf('function typoNear'),html.indexOf('let searchRun=')),c);
+c.candidates=[{id:'1',albumId:'1',artists:['Artist'],title:'Song',available:true},{id:'2',albumId:'2',artists:['Artist'],title:'Song',available:true}];assert.equal(vm.runInContext("choose('Artist — Song',candidates,null)",c),null,'ambiguous versions with unknown duration require review');
+let warning={textContent:''},old=JSON.stringify({lines:['old'],results:['old']});let store=vm.createContext({localStorage:{getItem:()=>old,setItem(){throw Error('quota')}},$:()=>warning});const code=html.slice(html.indexOf('let searchRun='),html.indexOf('function checkpointRemove()'));vm.runInContext(code+";checkpointCurrent={lines:['new'],results:['new']};checkpointWrite();globalThis.restored=checkpointRead()",store);assert.equal(store.restored.results[0],'new');assert.ok(warning.textContent.includes('Не удалось сохранить'));
+console.log('Ambiguous versions and quota failure: checks passed.');
